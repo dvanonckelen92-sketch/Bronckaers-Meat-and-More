@@ -13,6 +13,36 @@ import Hours from "../components/Hours.astro";
 <Layout>
   <Hero />
   <Promo
+    id="eindejaar"
+    until="2026-12-31T23:59:59+01:00"
+    eyebrow="Kerst & eindejaar 2026"
+    title="Feestelijk genieten met onze feestmenu's"
+    reverse
+    img={{
+      src: "/images/feestmenu-feestelijk-genieten-640.webp",
+      srcset: "/images/feestmenu-feestelijk-genieten-640.webp 640w, /images/feestmenu-feestelijk-genieten-1000.webp 1000w",
+      width: 640,
+      height: 905,
+      alt: "Voorkant van de feestfolder van Bronckaers: Feestelijk genieten, laten we heerlijk tafelen en genieten",
+    }}
+  >
+    <p class="promo-offer">
+      Voor de feestdagen maken we een <strong>Kerstmenu en een
+      Eindejaarsmenu van 41 euro per persoon</strong>, plus koude buffetten,
+      gourmet-, fondue-, steengrill-, kaas- en charcuterieschotels. Alles vers
+      bereid in ons atelier in Gingelom.
+    </p>
+    <p class="promo-terms">
+      Kerstmenu bestellen uiterlijk donderdag 17 december, Eindejaarsmenu
+      uiterlijk zaterdag 26 december. Bestellen kan in de winkel of op{" "}
+      <a href="tel:+3211881185">011 88 11 85</a>.
+    </p>
+    <div class="promo-actions">
+      <a href="/traiteur/#feestmenu" class="btn btn-primary">Bekijk de feestmenu's</a>
+      <a href="tel:+3211881185" class="btn btn-dark">Bel om te bestellen</a>
+    </div>
+  </Promo>
+  <Promo
     id="actie"
     until="2026-10-11T23:59:59+02:00"
     eyebrow="Actie tot zondag 11 oktober"
