@@ -12,6 +12,7 @@ const closure = activeClosures()[0];
     <div class="container closure-inner">
       <strong>{closure.title}</strong>
       <span>{closure.text}</span>
+      {closure.days && <a href="/contact/#openingsuren">Alle uren</a>}
     </div>
   </aside>
 )}
@@ -33,6 +34,14 @@ const closure = activeClosures()[0];
 
   .closure-inner strong::after {
     content: ":";
+  }
+
+  .closure-inner a {
+    margin-left: 0.4rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   @media (max-width: 600px) {

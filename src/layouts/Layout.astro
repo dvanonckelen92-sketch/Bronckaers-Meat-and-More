@@ -4,7 +4,7 @@ import Header from "../components/Header.astro";
 import ClosureBanner from "../components/ClosureBanner.astro";
 import Marquee from "../components/Marquee.astro";
 import Footer from "../components/Footer.astro";
-import { business, openingHours, pages, activeClosures } from "../data/business";
+import { business, openingHours, pages, activeClosures, closureSchema } from "../data/business";
 
 interface Props {
   title?: string;
@@ -56,7 +56,7 @@ const jsonLd = {
           }))
         ),
         ...activeClosures().flatMap((c) =>
-          c.schema.map((s) => ({ "@type": "OpeningHoursSpecification", ...s }))
+          closureSchema(c).map((s) => ({ "@type": "OpeningHoursSpecification", ...s }))
         ),
       ],
       sameAs: business.sameAs,
