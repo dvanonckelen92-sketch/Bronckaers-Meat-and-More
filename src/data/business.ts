@@ -46,19 +46,38 @@ export const openingHours: { day: string; schemaDay: string; ranges: Range[] }[]
   { day: "Zondag", schemaDay: "Sunday", ranges: [["08:00", "12:00"]] },
 ];
 
-// Verlof en andere sluitingen. `from` en `until` zijn exacte tijdstippen;
-// `schema` geeft de afwijkende uren per datum voor de structured data
-// (opens/closes "00:00" = de hele dag gesloten). Na `until` verdwijnt
-// alles vanzelf van de site.
-export const closures = [
+// Verlof, sluitingen en afwijkende uren (bv. tijdens de feestdagen).
+// `from` en `until` zijn exacte tijdstippen; na `until` verdwijnt alles
+// vanzelf van de site en gelden weer de gewone openingsuren.
+// - Zonder `days`: de winkel is de hele periode gesloten (verlof).
+// - Met `days`: enkel die datums wijken af; `ranges: []` = gesloten.
+//   Andere dagen binnen de periode volgen de gewone uren.
+export type SpecialDay = { date: string; label: string; ranges: Range[]; note?: string };
+export type Closure = {
+  from: string;
+  until: string;
+  title: string;
+  text: string;
+  notice?: string;
+  days?: SpecialDay[];
+};
+
+export const closures: Closure[] = [
   {
-    from: "2026-10-31T14:30:00+01:00",
-    until: "2026-11-11T23:59:59+01:00",
-    title: "Wij zijn met verlof",
-    text: "Van zaterdag 31 oktober vanaf 14u30 tot en met woensdag 11 november is de winkel gesloten. Vanaf donderdag 12 november staan we weer voor u klaar.",
-    schema: [
-      { validFrom: "2026-10-31", validThrough: "2026-10-31", opens: "08:00", closes: "14:30" },
-      { validFrom: "2026-11-01", validThrough: "2026-11-11", opens: "00:00", closes: "00:00" },
+    from: "2026-12-20T00:00:00+01:00",
+    until: "2027-01-03T23:59:59+01:00",
+    title: "Openingsuren tijdens de feestdagen",
+    text: "Op 24 en 31 december zijn we open van 8u30 tot 14u, op Kerstdag enkel voor het afhalen van bestellingen tussen 10u en 11u. Van 1 tot en met 3 januari is de winkel gesloten.",
+    notice: "Geef bij het afhalen van uw bestelling de juiste familienaam op waarop de bestelling werd geplaatst. Bedankt voor uw begrip.",
+    days: [
+      { date: "2026-12-24", label: "Donderdag 24 december", ranges: [["08:30", "14:00"]], note: "Bestellingen afhalen tussen 11u en 14u" },
+      { date: "2026-12-25", label: "Vrijdag 25 december (Kerstmis)", ranges: [["10:00", "11:00"]], note: "Enkel bestellingen afhalen" },
+      { date: "2026-12-26", label: "Zaterdag 26 december", ranges: [["08:00", "16:00"]] },
+      { date: "2026-12-27", label: "Zondag 27 december", ranges: [["08:00", "12:00"]] },
+      { date: "2026-12-31", label: "Donderdag 31 december", ranges: [["08:30", "14:00"]], note: "Bestellingen afhalen tussen 11u en 14u" },
+      { date: "2027-01-01", label: "Vrijdag 1 januari (Nieuwjaar)", ranges: [] },
+      { date: "2027-01-02", label: "Zaterdag 2 januari", ranges: [] },
+      { date: "2027-01-03", label: "Zondag 3 januari", ranges: [] },
     ],
   },
 ];
@@ -66,7 +85,17 @@ export const closures = [
 export const activeClosures = (now = Date.now()) =>
   closures.filter((c) => now <= Date.parse(c.until));
 
-export const formatRanges =(ranges: Range[]) =>
+// Afwijkende uren voor schema.org (opens/closes "00:00" = de hele dag gesloten).
+export const closureSchema = (c: Closure) =>
+  c.days
+    ? c.days.flatMap((d) =>
+        d.ranges.length
+          ? d.ranges.map(([opens, closes]) => ({ validFrom: d.date, validThrough: d.date, opens, closes }))
+          : [{ validFrom: d.date, validThrough: d.date, opens: "00:00", closes: "00:00" }]
+      )
+    : [{ validFrom: c.from.slice(0, 10), validThrough: c.until.slice(0, 10), opens: "00:00", closes: "00:00" }];
+
+export const formatRanges = (ranges: Range[]) =>
   ranges.length ? ranges.map(([o, c]) => `${o}-${c}`).join(" & ") : "Gesloten";
 
 export const pages = [

@@ -12,7 +12,7 @@ const closures = activeClosures();
         <span
           id="open-status"
           class="open-status"
-          data-closures={JSON.stringify(closures.map(({ from, until }) => ({ from, until })))}
+          data-closures={JSON.stringify(closures.map(({ from, until, days }) => ({ from, until, days })))}
         >
           <span class="open-dot"></span>
           <span class="open-label">&nbsp;</span>
@@ -27,11 +27,29 @@ const closures = activeClosures();
           </li>
         ))}
       </ul>
-      {closures.map((c) => (
-        <p class="hours-closure" data-until={c.until}>
-          <strong>{c.title}.</strong> {c.text}
-        </p>
-      ))}
+      {closures.map((c) =>
+        c.days ? (
+          <div class="hours-closure hours-special" data-until={c.until}>
+            <h3>{c.title}</h3>
+            <ul>
+              {c.days.map((d) => (
+                <li data-date={d.date}>
+                  <span>{d.label}</span>
+                  <span class="time">
+                    {formatRanges(d.ranges)}
+                    {d.note && <small>{d.note}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {c.notice && <p>{c.notice}</p>}
+          </div>
+        ) : (
+          <p class="hours-closure" data-until={c.until}>
+            <strong>{c.title}.</strong> {c.text}
+          </p>
+        )
+      )}
       <p class="hours-note">* Feestdagen kunnen afwijken. Bel gerust om te bevestigen.</p>
     </div>
 
@@ -156,6 +174,39 @@ const closures = activeClosures();
     color: var(--color-charcoal);
   }
 
+  .hours-special h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .hours-card .hours-special ul {
+    margin: 0;
+  }
+
+  .hours-card .hours-special li {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.92rem;
+    gap: 1rem;
+    border-bottom-color: rgba(164, 98, 47, 0.18);
+  }
+
+  .hours-special .time {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .hours-special .time small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--color-charcoal-soft);
+    white-space: normal;
+  }
+
+  .hours-special p {
+    margin-top: 0.9rem;
+  }
+
   .hours-note {
     margin-top: 1.25rem;
     font-size: 0.8rem;
@@ -198,11 +249,24 @@ const closures = activeClosures();
   const statusEl = document.getElementById("open-status");
   const labelEl = statusEl?.querySelector(".open-label");
 
-  // Verlof: tijdens de sluiting gesloten, en een sluiting die vandaag
-  // begint, haalt het sluitingsuur van vandaag naar voren.
-  const closures: { from: string; until: string }[] = JSON.parse(statusEl?.dataset.closures ?? "[]");
-  const onLeave = closures.some((c) => now >= new Date(c.from) && now <= new Date(c.until));
+  // Afwijkende uren: een datum uit `days` vervangt de gewone uren van vandaag.
+  // Verlof (zonder `days`): tijdens de sluiting gesloten, en een sluiting die
+  // vandaag begint, haalt het sluitingsuur van vandaag naar voren.
+  type Closure = { from: string; until: string; days?: { date: string; ranges: string[][] }[] };
+  const closures: Closure[] = JSON.parse(statusEl?.dataset.closures ?? "[]");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  let specialToday = false;
   for (const c of closures) {
+    const day = c.days?.find((d) => d.date === todayIso);
+    if (!day) continue;
+    specialToday = true;
+    todayRanges.splice(0, todayRanges.length, ...day.ranges.map(([o, cl]) => [toMinutes(o), toMinutes(cl)]));
+    document.querySelector(`.hours-special li[data-date="${todayIso}"]`)?.classList.add("is-today");
+  }
+  const leaves = closures.filter((c) => !c.days);
+  const onLeave = leaves.some((c) => now >= new Date(c.from) && now <= new Date(c.until));
+  for (const c of leaves) {
     const from = new Date(c.from);
     if (from.toDateString() !== now.toDateString()) continue;
     const cut = from.getHours() * 60 + from.getMinutes();
@@ -228,5 +292,5 @@ const closures = activeClosures();
     if (now > new Date(el.dataset.until || "")) el.remove();
   });
 
-  todayLi?.classList.add("is-today");
+  if (!specialToday) todayLi?.classList.add("is-today");
 </script>
